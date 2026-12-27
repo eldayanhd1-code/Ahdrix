@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -5,49 +6,69 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Ahdrix</title>
 <style>
-body{font-family:sans-serif;background:#111;color:#fff;margin:0;padding:20px}
-#chat{max-width:600px;margin:auto}
-.msg{background:#222;padding:12px;border-radius:12px;margin:10px 0;white-space:pre-wrap}
-.me{background:#2563eb;text-align:right}
-#row{display:flex;gap:8px;max-width:600px;margin:15px auto}
-input{flex:1;padding:12px;border-radius:10px;border:none;font-size:16px}
-button{padding:12px 18px;border-radius:10px;border:none;background:#2563eb;color:#fff;font-size:16px}
+*{box-sizing:border-box}
+body{font-family:Georgia,serif;background:#f5f4f0;background-size:cover;background-position:center;background-attachment:fixed;color:#222;margin:0;padding:20px 16px 120px;min-height:100vh}
+#awal{text-align:center;margin-top:26vh;background:rgba(245,244,240,.75);border-radius:24px;padding:24px;max-width:650px;margin-left:auto;margin-right:auto}
+.logo{font-size:52px;color:#d97757}
+h1{font-weight:normal;font-size:30px}
+.badge{display:inline-block;background:#eae8e1;padding:8px 16px;border-radius:999px;font-family:sans-serif;font-size:14px}
+#chat{max-width:650px;margin:auto;font-family:sans-serif}
+.msg{padding:14px 16px;border-radius:18px;margin:12px 0;white-space:pre-wrap;line-height:1.5}
+.me{background:#eae8e1;margin-left:60px}
+.ai{background:rgba(255,255,255,.92);margin-right:40px}
+#row{position:fixed;left:12px;right:12px;bottom:14px;max-width:650px;margin:auto;display:flex;gap:8px;background:#fff;border:1px solid #ddd;border-radius:26px;padding:8px;box-shadow:0 4px 20px rgba(0,0,0,.08)}
+input{flex:1;border:none;outline:none;font-size:16px;padding:10px;font-family:sans-serif;background:transparent}
+button{width:44px;height:44px;border-radius:50%;border:none;background:#222;color:#fff;font-size:20px}
+#wpBtn{position:fixed;top:14px;right:14px;background:#fff;color:#222;box-shadow:0 2px 10px rgba(0,0,0,.15);z-index:9}
 </style>
 </head>
 <body>
-<h2 style="text-align:center">Ahdrix</h2>
-<div id="chat"><div class="msg">Halo! Aku Ahdrix. Tanya apa aja ya.</div></div>
+<button id="wpBtn" onclick="document.getElementById('wpFile').click()">🖼️</button>
+<input type="file" id="wpFile" accept="image/*" style="display:none">
+<div id="awal">
+<div class="logo">✳</div>
+<h1>Semangat lagi, Ahmad!</h1>
+<div class="badge">Ahdrix · <b>Gratis</b></div>
+</div>
+<div id="chat"></div>
 <div id="row">
-<input id="inp" placeholder="Ketik pesan...">
-<button onclick="kirim()">Kirim</button>
+<input id="inp" placeholder="Chat dengan Ahdrix">
+<button onclick="kirim()">↑</button>
 </div>
 <script>
 const KUNCI = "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";
-let riwayat = [{role:"system",content:"Kamu adalah Ahdrix, asisten AI yang ramah, santai, dan membantu. Jawab dalam bahasa yang sama dengan user."}];
+const wpTersimpan=localStorage.getItem("wallpaperAhdrix");
+if(wpTersimpan) document.body.style.backgroundImage=`url(${wpTersimpan})`;
+document.getElementById("wpFile").addEventListener("change",function(){
+const file=this.files[0]; if(!file)return;
+const reader=new FileReader();
+reader.onload=function(){
+document.body.style.backgroundImage=`url(${reader.result})`;
+try{localStorage.setItem("wallpaperAhdrix",reader.result);}catch(e){}
+};
+reader.readAsDataURL(file);
+});
+let riwayat=[{role:"system",content:"Kamu adalah Ahdrix, asisten AI yang ramah dan santai. Jawab dalam bahasa yang sama dengan user."}];
 async function kirim(){
-  const inp=document.getElementById("inp");
-  const teks=inp.value.trim(); if(!teks) return;
-  inp.value="";
-  const chat=document.getElementById("chat");
-  chat.innerHTML += `<div class="msg me">${teks}</div>`;
-  riwayat.push({role:"user",content:teks});
-  const loading=document.createElement("div");
-  loading.className="msg"; loading.textContent="Ahdrix lagi mikir...";
-  chat.appendChild(loading);
-  try{
-    const res=await fetch("https://api.groq.com/openai/v1/chat/completions",{
-      method:"POST",
-      headers:{"Content-Type":"application/json","Authorization":"Bearer "+KUNCI},
-      body:JSON.stringify({model:"llama-3.1-8b-instant",messages:riwayat})
-    });
-    const data=await res.json();
-    const jawab=data.choices[0].message.content;
-    loading.textContent=jawab;
-    riwayat.push({role:"assistant",content:jawab});
-  }catch(e){
-    loading.textContent="Waduh error: "+e.message;
-  }
-  window.scrollTo(0,document.body.scrollHeight);
+const inp=document.getElementById("inp");
+const teks=inp.value.trim(); if(!teks)return;
+inp.value="";
+document.getElementById("awal").style.display="none";
+const chat=document.getElementById("chat");
+chat.innerHTML+=`<div class="msg me">${teks}</div>`;
+riwayat.push({role:"user",content:teks});
+const loading=document.createElement("div");
+loading.className="msg ai";loading.textContent="Ahdrix lagi mikir...";
+chat.appendChild(loading);
+try{
+const res=await fetch("https://api.groq.com/openai/v1/chat/completions",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+KUNCI},body:JSON.stringify({model:"llama-3.1-8b-instant",messages:riwayat})});
+const data=await res.json();
+if(data.error) throw new Error(data.error.message);
+const jawab=data.choices[0].message.content;
+loading.textContent=jawab;
+riwayat.push({role:"assistant",content:jawab});
+}catch(e){loading.textContent="Waduh error: "+e.message;}
+window.scrollTo(0,document.body.scrollHeight);
 }
 document.getElementById("inp").addEventListener("keydown",e=>{if(e.key==="Enter")kirim();});
 </script>
