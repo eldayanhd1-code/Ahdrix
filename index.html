@@ -61,7 +61,7 @@ const loading=document.createElement("div");
 loading.className="msg ai";loading.textContent="Ahdrix lagi mikir...";
 chat.appendChild(loading);
 try{
-const res=await fetch("https://api.groq.com/openai/v1/chat/completions",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+KUNCI},body:JSON.stringify({model:"openai/gpt-oss-20b",messages:riwayat})});
+const res=await fetch("https://api.groq.com/openai/v1/chat/completions",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+KUNCI},body:JSON.stringify({model:"openai/gpt-oss-20b",reasoning_effort:"low",messages:riwayat})});
 const data=await res.json();
 if(data.error) throw new Error(data.error.message);
 const jawab=data.choices[0].message.content;
