@@ -11,21 +11,24 @@ header b{font-size:22px}
 #menuBtn{background:none;border:0;font-size:22px;cursor:pointer}
 #skillLabel{margin-left:auto;font-size:13px;background:#e8dfd0;padding:5px 10px;border-radius:20px}
 #chat{flex:1;overflow-y:auto;padding:16px;max-width:760px;width:100%;margin:auto}
-.msg{margin:14px 0;line-height:1.6;white-space:pre-wrap}
+.msg{margin:14px 0;line-height:1.6;white-space:pre-wrap;word-break:break-word}
 .me{background:#e8dfd0e6;padding:10px 14px;border-radius:16px;margin-left:20%}
 .ai{background:#fffdf8cc;padding:10px 14px;border-radius:16px;margin-right:10%}
-#bar{display:flex;gap:8px;padding:12px;max-width:760px;width:100%;margin:auto}
-#input{flex:1;padding:14px;border:1px solid #d8cdb8;border-radius:24px;font-size:16px;background:#fffdf8}
-#send{background:#c96442;color:#fff;border:0;border-radius:50%;width:48px;height:48px;font-size:20px}
+.msg img,.msg video{max-width:100%;border-radius:12px}
+#bar{display:flex;gap:8px;padding:12px;max-width:760px;width:100%;margin:auto;align-items:center}
+#input{flex:1;padding:14px;border:1px solid #d8cdb8;border-radius:24px;font-size:16px;background:#fffdf8;min-width:0}
+#send{background:#c96442;color:#fff;border:0;border-radius:50%;width:48px;height:48px;font-size:20px;flex-shrink:0}
+#plusBtn{background:#e8dfd0;border:0;border-radius:50%;width:48px;height:48px;font-size:24px;flex-shrink:0;cursor:pointer}
 #drawer{position:fixed;left:-300px;top:0;width:290px;height:100%;background:#efe7d8;padding:20px;transition:.25s;z-index:9;box-shadow:2px 0 12px #0003;overflow-y:auto}
 #drawer.open{left:0}
 #drawer button{display:block;width:100%;text-align:left;padding:12px;margin:6px 0;border:0;border-radius:12px;background:#fffdf8;font-size:16px;cursor:pointer}
 #drawer h3{margin:18px 0 6px}
 #drawer input,#drawer textarea{width:100%;padding:10px;margin:5px 0;border:1px solid #d8cdb8;border-radius:10px;font-size:15px}
 #simpanSkill{background:#c96442!important;color:#fff;text-align:center!important}
+#tutupBtn{text-align:right!important;background:none!important;font-size:22px!important}
 </style></head><body>
 <div id="drawer">
-<button onclick="toggleMenu()" style="text-align:right;background:none;font-size:22px">✕</button>
+<button id="tutupBtn" onclick="toggleMenu()">✕</button>
 <button onclick="chatBaru()">＋ Chat Baru</button>
 <button onclick="document.getElementById('fileWall').click()">🖼️ Wallpaper dari Galeri</button>
 <input type="file" id="fileWall" accept="image/*" hidden onchange="uploadWall(event)">
@@ -39,7 +42,12 @@ header b{font-size:22px}
 </div>
 <header><button id="menuBtn" onclick="toggleMenu()">☰</button><b>Ahdrix</b><span id="skillLabel">Santai</span></header>
 <div id="chat"><div class="msg ai">Halo! Aku Ahdrix. Mau ngobrol apa hari ini?</div></div>
-<div id="bar"><input id="input" placeholder="Tulis pesan..." onkeydown="if(event.key=='Enter')kirim()"><button id="send" onclick="kirim()">↑</button></div>
+<div id="bar">
+<button id="plusBtn" onclick="document.getElementById('fileUpload').click()">＋</button>
+<input type="file" id="fileUpload" accept="image/*,video/*,audio/*,.txt,.pdf,.doc,.docx" hidden onchange="uploadFile(event)">
+<input id="input" placeholder="Tulis pesan..." onkeydown="if(event.key=='Enter')kirim()">
+<button id="send" onclick="kirim()">↑</button>
+</div>
 <script>
 const KUNCI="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";
 let SKILL={
@@ -53,6 +61,7 @@ let SKILL={
 try{Object.assign(SKILL,JSON.parse(localStorage.getItem("skillSaya")||"{}"))}catch(e){}
 let skillAktif="Santai";
 let riwayat=[{role:"system",content:SKILL[skillAktif]}];
+let fotoPending=null;
 const wall=localStorage.getItem("wallpaper");
 if(wall)document.body.style.backgroundImage="url("+wall+")";
 function renderSkill(){
@@ -87,6 +96,7 @@ function pilihSkill(nama){
 }
 function chatBaru(){
   riwayat=[{role:"system",content:SKILL[skillAktif]}];
+  fotoPending=null;
   document.getElementById("chat").innerHTML="";
   tambah("ai","Chat baru nih. Mau bahas apa?");
   toggleMenu();
@@ -113,14 +123,68 @@ function tambah(siapa,teks){
   chat.appendChild(d);chat.scrollTop=chat.scrollHeight;
   return d;
 }
+function tambahMedia(html){
+  const d=document.createElement("div");
+  d.className="msg me";d.innerHTML=html;
+  const chat=document.getElementById("chat");
+  chat.appendChild(d);chat.scrollTop=chat.scrollHeight;
+}
+async function uploadFile(e){
+  const file=e.target.files[0];if(!file)return;
+  e.target.value="";
+  const url=URL.createObjectURL(file);
+  if(file.type.startsWith("image/")){
+    const r=new FileReader();
+    r.onload=()=>{
+      fotoPending=r.result;
+      tambahMedia('<img src="'+r.result+'">');
+      tambah("ai","Foto diterima. Tulis pertanyaanmu terus kirim, atau langsung pencet ↑ buat aku jelasin fotonya.");
+    };
+    r.readAsDataURL(file);
+  }else if(file.type.startsWith("video/")){
+    tambahMedia('<video controls src="'+url+'"></video>');
+    tambah("ai","Video diterima, tapi aku belum bisa nonton isinya. Ceritain aja videonya tentang apa ya.");
+  }else if(file.type.startsWith("audio/")){
+    tambahMedia('<audio controls src="'+url+'"></audio>');
+    const loading=tambah("ai","Lagi dengerin audionya...");
+    try{
+      const form=new FormData();
+      form.append("file",file);
+      form.append("model","whisper-large-v3-turbo");
+      const res=await fetch("https://api.groq.com/openai/v1/audio/transcriptions",{method:"POST",headers:{"Authorization":"Bearer "+KUNCI},body:form});
+      const data=await res.json();
+      if(data.text){
+        loading.textContent="Isi audionya: "+data.text;
+        document.getElementById("input").value=data.text;
+      }else loading.textContent="Error: "+JSON.stringify(data);
+    }catch(err){loading.textContent="Error: "+err.message}
+  }else if(file.name.endsWith(".txt")){
+    const teks=await file.text();
+    tambah("me","📄 "+file.name);
+    document.getElementById("input").value="Baca dokumen ini terus ringkas ya:\n\n"+teks.slice(0,8000);
+    tambah("ai","Dokumen diterima. Pencet ↑ buat aku ringkas.");
+  }else{
+    tambah("me","📄 "+file.name);
+    tambah("ai","File diterima, tapi format ini belum bisa aku baca. Coba kirim .txt ya.");
+  }
+}
 async function kirim(){
   const input=document.getElementById("input");
-  const teks=input.value.trim();if(!teks)return;
+  let teks=input.value.trim();
+  if(!teks&&!fotoPending)return;
+  if(!teks)teks="Jelasin foto ini dong";
   input.value="";tambah("me",teks);
-  riwayat.push({role:"user",content:teks});
+  let model="openai/gpt-oss-20b";
+  if(fotoPending){
+    model="meta-llama/llama-4-scout-17b-16e-instruct";
+    riwayat.push({role:"user",content:[{type:"text",text:teks},{type:"image_url",image_url:{url:fotoPending}}]});
+    fotoPending=null;
+  }else{
+    riwayat.push({role:"user",content:teks});
+  }
   const loading=tambah("ai","Ahdrix lagi mikir...");
   try{
-    const res=await fetch("https://api.groq.com/openai/v1/chat/completions",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+KUNCI},body:JSON.stringify({model:"openai/gpt-oss-20b",reasoning_effort:"low",messages:riwayat})});
+    const res=await fetch("https://api.groq.com/openai/v1/chat/completions",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+KUNCI},body:JSON.stringify({model:model,messages:riwayat})});
     const data=await res.json();
     const jawab=data.choices?data.choices[0].message.content:("Error: "+JSON.stringify(data));
     loading.textContent=jawab;
