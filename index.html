@@ -5,23 +5,51 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Ahdrix</title>
 <style>
-body{margin:0;font-family:sans-serif;background:#FAF6EF;color:#2B2B2B;height:100vh;display:flex;flex-direction:column}
-header{padding:16px;text-align:center;font-weight:bold;font-size:20px}
-#chat{flex:1;padding:16px;overflow-y:auto}
-.msg{background:white;padding:12px 16px;border-radius:18px;margin:8px 0;max-width:80%}
-.me{background:#2B2B2B;color:white;margin-left:auto}
-form{display:flex;gap:8px;padding:12px}
-input{flex:1;padding:14px;border-radius:24px;border:1px solid #ddd;font-size:16px}
-button{width:48px;height:48px;border:none;border-radius:50%;background:#2B2B2B;color:white;font-size:20px}
+body{font-family:sans-serif;background:#111;color:#fff;margin:0;padding:20px}
+#chat{max-width:600px;margin:auto}
+.msg{background:#222;padding:12px;border-radius:12px;margin:10px 0;white-space:pre-wrap}
+.me{background:#2563eb;text-align:right}
+#row{display:flex;gap:8px;max-width:600px;margin:15px auto}
+input{flex:1;padding:12px;border-radius:10px;border:none;font-size:16px}
+button{padding:12px 18px;border-radius:10px;border:none;background:#2563eb;color:#fff;font-size:16px}
 </style>
 </head>
 <body>
-<header>☁️ Ahdrix</header>
-<div id="chat"><div class="msg">Halo, aku Ahdrix ☁️ Mau ngobrol apa?</div></div>
-<form id="form"><input id="input" placeholder="Tulis pesan..." autocomplete="off"><button>↑</button></form>
+<h2 style="text-align:center">Ahdrix</h2>
+<div id="chat"><div class="msg">Halo! Aku Ahdrix. Tanya apa aja ya.</div></div>
+<div id="row">
+<input id="inp" placeholder="Ketik pesan...">
+<button onclick="kirim()">Kirim</button>
+</div>
 <script>
-const form=document.getElementById('form'),input=document.getElementById('input'),chat=document.getElementById('chat');
-form.onsubmit=e=>{e.preventDefault();if(!input.value)return;chat.innerHTML+=`<div class="msg me">${input.value}</div>`;input.value='';chat.scrollTop=chat.scrollHeight;};
+const KUNCI = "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";
+let riwayat = [{role:"system",content:"Kamu adalah Ahdrix, asisten AI yang ramah, santai, dan membantu. Jawab dalam bahasa yang sama dengan user."}];
+async function kirim(){
+  const inp=document.getElementById("inp");
+  const teks=inp.value.trim(); if(!teks) return;
+  inp.value="";
+  const chat=document.getElementById("chat");
+  chat.innerHTML += `<div class="msg me">${teks}</div>`;
+  riwayat.push({role:"user",content:teks});
+  const loading=document.createElement("div");
+  loading.className="msg"; loading.textContent="Ahdrix lagi mikir...";
+  chat.appendChild(loading);
+  try{
+    const res=await fetch("https://api.groq.com/openai/v1/chat/completions",{
+      method:"POST",
+      headers:{"Content-Type":"application/json","Authorization":"Bearer "+KUNCI},
+      body:JSON.stringify({model:"llama-3.1-8b-instant",messages:riwayat})
+    });
+    const data=await res.json();
+    const jawab=data.choices[0].message.content;
+    loading.textContent=jawab;
+    riwayat.push({role:"assistant",content:jawab});
+  }catch(e){
+    loading.textContent="Waduh error: "+e.message;
+  }
+  window.scrollTo(0,document.body.scrollHeight);
+}
+document.getElementById("inp").addEventListener("keydown",e=>{if(e.key==="Enter")kirim();});
 </script>
 </body>
 </html>
