@@ -61,11 +61,11 @@ const loading=document.createElement("div");
 loading.className="msg ai";loading.textContent="Ahdrix lagi mikir...";
 chat.appendChild(loading);
 try{
-const res=await fetch("https://api.groq.com/openai/v1/chat/completions",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+KUNCI},body:JSON.stringify({model:"llama-3.1-8b-instant",messages:riwayat})});
+const res=await fetch("https://api.groq.com/openai/v1/chat/completions",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+KUNCI},body:JSON.stringify({model:"openai/gpt-oss-20b",messages:riwayat})});
 const data=await res.json();
 if(data.error) throw new Error(data.error.message);
 const jawab=data.choices[0].message.content;
-loading.textContent=jawab;
+loading.texContent=jawab;
 riwayat.push({role:"assistant",content:jawab});
 }catch(e){loading.textContent="Waduh error: "+e.message;}
 window.scrollTo(0,document.body.scrollHeight);
