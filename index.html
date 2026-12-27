@@ -44,7 +44,7 @@ header b{font-size:22px}
 <div id="chat"><div class="msg ai">Halo! Aku Ahdrix. Mau ngobrol apa hari ini?</div></div>
 <div id="bar">
 <button id="plusBtn" onclick="document.getElementById('fileUpload').click()">＋</button>
-<input type="file" id="fileUpload" accept="image/*,video/*,audio/*,.txt,.pdf,.doc,.docx" hidden onchange="uploadFile(event)">
+<input type="file" id="fileUpload" accept="*/*" hidden onchange="uploadFile(event)">
 <input id="input" placeholder="Tulis pesan..." onkeydown="if(event.key=='Enter')kirim()">
 <button id="send" onclick="kirim()">↑</button>
 </div>
