@@ -65,7 +65,7 @@ const res=await fetch("https://api.groq.com/openai/v1/chat/completions",{method:
 const data=await res.json();
 if(data.error) throw new Error(data.error.message);
 const jawab=data.choices[0].message.content;
-loading.texContent=jawab;
+loading.textContent=jawab;
 riwayat.push({role:"assistant",content:jawab});
 }catch(e){loading.textContent="Waduh error: "+e.message;}
 window.scrollTo(0,document.body.scrollHeight);
