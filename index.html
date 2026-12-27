@@ -2,54 +2,81 @@
 <html lang="id"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ahdrix</title>
+<link rel="manifest" href="manifest.json">
 <style>
 *{box-sizing:border-box;font-family:Georgia,serif}
-body{margin:0;background:#f5f0e8;color:#2b2620;height:100dvh;display:flex;flex-direction:column}
+body{margin:0;background:#f5f0e8;background-size:cover;background-position:center;background-attachment:fixed;color:#2b2620;height:100dvh;display:flex;flex-direction:column}
 header{padding:14px 16px;display:flex;align-items:center;gap:12px}
 header b{font-size:22px}
-#menuBtn,#wallBtn{background:none;border:0;font-size:22px;cursor:pointer}
+#menuBtn{background:none;border:0;font-size:22px;cursor:pointer}
 #skillLabel{margin-left:auto;font-size:13px;background:#e8dfd0;padding:5px 10px;border-radius:20px}
 #chat{flex:1;overflow-y:auto;padding:16px;max-width:760px;width:100%;margin:auto}
 .msg{margin:14px 0;line-height:1.6;white-space:pre-wrap}
-.me{background:#e8dfd0;padding:10px 14px;border-radius:16px;margin-left:20%}
-.ai{margin-right:10%}
+.me{background:#e8dfd0e6;padding:10px 14px;border-radius:16px;margin-left:20%}
+.ai{background:#fffdf8cc;padding:10px 14px;border-radius:16px;margin-right:10%}
 #bar{display:flex;gap:8px;padding:12px;max-width:760px;width:100%;margin:auto}
 #input{flex:1;padding:14px;border:1px solid #d8cdb8;border-radius:24px;font-size:16px;background:#fffdf8}
 #send{background:#c96442;color:#fff;border:0;border-radius:50%;width:48px;height:48px;font-size:20px}
-#drawer{position:fixed;left:-280px;top:0;width:270px;height:100%;background:#efe7d8;padding:20px;transition:.25s;z-index:9;box-shadow:2px 0 12px #0003}
+#drawer{position:fixed;left:-300px;top:0;width:290px;height:100%;background:#efe7d8;padding:20px;transition:.25s;z-index:9;box-shadow:2px 0 12px #0003;overflow-y:auto}
 #drawer.open{left:0}
 #drawer button{display:block;width:100%;text-align:left;padding:12px;margin:6px 0;border:0;border-radius:12px;background:#fffdf8;font-size:16px;cursor:pointer}
 #drawer h3{margin:18px 0 6px}
+#drawer input,#drawer textarea{width:100%;padding:10px;margin:5px 0;border:1px solid #d8cdb8;border-radius:10px;font-size:15px}
+#simpanSkill{background:#c96442!important;color:#fff;text-align:center!important}
 </style></head><body>
 <div id="drawer">
 <button onclick="chatBaru()">＋ Chat Baru</button>
-<button onclick="gantiWall()">🖼️ Ganti Wallpaper</button>
+<button onclick="document.getElementById('fileWall').click()">🖼️ Wallpaper dari Galeri</button>
+<input type="file" id="fileWall" accept="image/*" hidden onchange="uploadWall(event)">
+<button onclick="hapusWall()">↩️ Wallpaper Default</button>
 <h3>Skill</h3>
 <div id="skills"></div>
+<h3>＋ Bikin Skill Sendiri</h3>
+<input id="namaSkill" placeholder="Nama skill, misal: Teman Curhat">
+<textarea id="isiSkill" rows="4" placeholder="Perintahnya, misal: Kamu teman curhat yang baik, jawab santai bahasa Indonesia"></textarea>
+<button id="simpanSkill" onclick="simpanSkill()">Simpan Skill</button>
 </div>
 <header><button id="menuBtn" onclick="toggleMenu()">☰</button><b>Ahdrix</b><span id="skillLabel">Santai</span></header>
 <div id="chat"><div class="msg ai">Halo! Aku Ahdrix. Mau ngobrol apa hari ini?</div></div>
 <div id="bar"><input id="input" placeholder="Tulis pesan..." onkeydown="if(event.key=='Enter')kirim()"><button id="send" onclick="kirim()">↑</button></div>
 <script>
 const KUNCI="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";
-const SKILL={
-"Santai":"Kamu adalah Ahdrix, teman ngobrol yang santai dan lucu. Selalu jawab dalam bahasa Indonesia santai seperti teman, jangan kaku, jangan bahasa lain kecuali diminta.",
-"Jago Coding":"Kamu adalah Ahdrix, ahli coding. Selalu jawab bahasa Indonesia santai, jelaskan kode langkah demi langkah dengan contoh.",
-"Jago Matematika":"Kamu adalah Ahdrix, ahli matematika. Selalu jawab bahasa Indonesia santai, tunjukkan cara menghitungnya langkah demi langkah.",
-"Pencerita":"Kamu adalah Ahdrix, pencerita seru. Selalu jawab bahasa Indonesia, buat cerita yang hidup dan menarik.",
-"Penerjemah":"Kamu adalah Ahdrix, penerjemah. Terjemahkan teks pengguna ke bahasa yang diminta, kalau tidak disebut, terjemahkan Indonesia ke Inggris dan sebaliknya.",
-"Guru Sabar":"Kamu adalah Ahdrix, guru yang sabar. Selalu jawab bahasa Indonesia sederhana, jelaskan pelan-pelan sampai paham, kasih contoh sehari-hari."
+let SKILL={
+"Santai":"Kamu adalah Ahdrix, teman ngobrol santai dan lucu. Selalu jawab bahasa Indonesia santai seperti teman.",
+"Jago Coding":"Kamu adalah Ahdrix, ahli coding. Jawab bahasa Indonesia santai, jelaskan langkah demi langkah dengan contoh.",
+"Jago Matematika":"Kamu adalah Ahdrix, ahli matematika. Jawab bahasa Indonesia santai, tunjukkan cara hitung langkah demi langkah.",
+"Pencerita":"Kamu adalah Ahdrix, pencerita seru. Jawab bahasa Indonesia, buat cerita hidup dan menarik.",
+"Penerjemah":"Kamu adalah Ahdrix, penerjemah. Terjemahkan teks pengguna ke bahasa yang diminta.",
+"Guru Sabar":"Kamu adalah Ahdrix, guru sabar. Jawab bahasa Indonesia sederhana, jelaskan pelan-pelan kasih contoh."
 };
+try{Object.assign(SKILL,JSON.parse(localStorage.getItem("skillSaya")||"{}"))}catch(e){}
 let skillAktif="Santai";
 let riwayat=[{role:"system",content:SKILL[skillAktif]}];
-const skillsDiv=document.getElementById("skills");
-Object.keys(SKILL).forEach(nama=>{
-  const b=document.createElement("button");
-  b.textContent="✨ "+nama;
-  b.onclick=()=>pilihSkill(nama);
-  skillsDiv.appendChild(b);
-});
+const wall=localStorage.getItem("wallpaper");
+if(wall)document.body.style.backgroundImage="url("+wall+")";
+function renderSkill(){
+  const div=document.getElementById("skills");div.innerHTML="";
+  Object.keys(SKILL).forEach(nama=>{
+    const b=document.createElement("button");
+    b.textContent="✨ "+nama;
+    b.onclick=()=>pilihSkill(nama);
+    div.appendChild(b);
+  });
+}
+renderSkill();
 function toggleMenu(){document.getElementById("drawer").classList.toggle("open")}
+function simpanSkill(){
+  const nama=document.getElementById("namaSkill").value.trim();
+  const isi=document.getElementById("isiSkill").value.trim();
+  if(!nama||!isi){alert("Isi nama dan perintahnya dulu ya");return}
+  SKILL[nama]="Kamu adalah Ahdrix. "+isi+" Selalu jawab bahasa Indonesia kecuali diminta lain.";
+  let saya={};try{saya=JSON.parse(localStorage.getItem("skillSaya")||"{}")}catch(e){}
+  saya[nama]=SKILL[nama];
+  localStorage.setItem("skillSaya",JSON.stringify(saya));
+  document.getElementById("namaSkill").value="";
+  document.getElementById("isiSkill").value="";
+  renderSkill();pilihSkill(nama);
+}
 function pilihSkill(nama){
   skillAktif=nama;
   document.getElementById("skillLabel").textContent=nama;
@@ -63,28 +90,32 @@ function chatBaru(){
   tambah("ai","Chat baru nih. Mau bahas apa?");
   toggleMenu();
 }
-function gantiWall(){
-  const warna=["#f5f0e8","#e8f0e8","#e8eef5","#f5e8ee","#2b2620"];
-  const i=Math.floor(Math.random()*warna.length);
-  document.body.style.background=warna[i];
-  document.body.style.color=i==4?"#f5f0e8":"#2b2620";
+function uploadWall(e){
+  const file=e.target.files[0];if(!file)return;
+  const r=new FileReader();
+  r.onload=()=>{
+    document.body.style.backgroundImage="url("+r.result+")";
+    try{localStorage.setItem("wallpaper",r.result)}catch(err){alert("Gambar kegedean buat disimpan, tapi tetap kepakai sekarang")}
+    toggleMenu();
+  };
+  r.readAsDataURL(file);
+}
+function hapusWall(){
+  document.body.style.backgroundImage="none";
+  localStorage.removeItem("wallpaper");
   toggleMenu();
 }
 function tambah(siapa,teks){
   const d=document.createElement("div");
-  d.className="msg "+siapa;
-  d.textContent=teks;
+  d.className="msg "+siapa;d.textContent=teks;
   const chat=document.getElementById("chat");
-  chat.appendChild(d);
-  chat.scrollTop=chat.scrollHeight;
+  chat.appendChild(d);chat.scrollTop=chat.scrollHeight;
   return d;
 }
 async function kirim(){
   const input=document.getElementById("input");
-  const teks=input.value.trim();
-  if(!teks)return;
-  input.value="";
-  tambah("me",teks);
+  const teks=input.value.trim();if(!teks)return;
+  input.value="";tambah("me",teks);
   riwayat.push({role:"user",content:teks});
   const loading=tambah("ai","Ahdrix lagi mikir...");
   try{
